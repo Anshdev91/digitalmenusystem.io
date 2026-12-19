@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Brew &amp; Crumb Café — Digital Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <style>
+    /* ============================================================
+       LIGHT & DARK THEME VARIABLES
+       ============================================================ */
+    :root {
+      --espresso: #6b4b3e;
+      --espresso-dark: #4f352b;
+      --taupe: #c49e85;
+      --peach: #ffd6af;
+      --alabaster: #f8f4f9;
+      --surface: #ffffff;
+      --surface-soft: #f3edf1;
+      --header-bg: rgba(248, 244, 249, 0.92);
+      --ink: #231915;
+      --muted: #6d5d56;
+      --border: #e6dde2;
+      --veg: #1b8a4b;
+      --nonveg: #c62828;
+      --jain: #d97706;
+      --whatsapp: #1ea952;
+      --upi-bg: #fff7ef;
+      --scroll-track: #f1eaee;
+      --scroll-thumb: #c49e85;
+      --scroll-thumb-hover: #6b4b3e;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(35, 25, 21, 0.05);
+      --shadow-md: 0 10px 30px rgba(35, 25, 21, 0.14);
+    }
+
+    html[data-theme="dark"] {
+      --espresso: #c49e85;
+      --espresso-dark: #ffd6af;
+      --taupe: #8d6e5e;
+      --peach: #3b2a22;
+      --alabaster: #14100e;
+      --surface: #1e1815;
+      --surface-soft: #28201c;
+      --header-bg: rgba(20, 16, 14, 0.92);
+      --ink: #f5eee9;
+      --muted: #b7a69c;
+      --border: #332924;
+      --upi-bg: #2a201b;
+      --scroll-track: #1b1512;
+      --scroll-thumb: #6b4b3e;
+      --scroll-thumb-hover: #c49e85;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Custom Scrollbar (Chrome, Safari, Edge & Firefox) */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: var(--scroll-track); }
+    *::-webkit-scrollbar-thumb {
+      background-color: var(--scroll-thumb);
+      border-radius: 999px;
+      border: 2px solid var(--scroll-track);
+    }
+    *::-webkit-scrollbar-thumb:hover { background-color: var(--scroll-thumb-hover); }
+
+    body {
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--alabaster);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+    @media (min-width: 1024px) { body { padding-bottom: 48px; } }
+    button, input, textarea { font-family: inherit; font-size: inherit; }
+
+    /* Branded Page Loader */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--alabaster);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .loader-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .loader-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: #6b4b3e;
+      color: #ffd6af;
+      display: grid;
+      place-items: center;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+    }
+    .loader-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--espresso-dark);
+    }
+    .loader-track {
+      width: 180px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6b4b3e, #c49e85, #ffd6af);
+      animation: loaderSlide 1.15s ease-in-out infinite;
+    }
+    @keyframes loaderSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+    .header-inner {
+      max-width: 1320px; margin: 0 auto; padding: 12px clamp(12px, 3vw, 24px);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px; background: #6b4b3e;
+      color: #ffd6af; display: grid; place-items: center;
+      font-family: "Playfair Display", Georgia, serif; font-weight: 700; flex-shrink: 0;
+    }
+    .brand-name { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1rem, 2.8vw, 1.24rem); color: var(--espresso-dark); font-weight: 700; }
+    .brand-tagline { font-size: 0.76rem; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .table-badge {
+      background: var(--peach); color: var(--espresso-dark); padding: 6px 12px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); cursor: pointer; min-height: 36px;
+    }
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); cursor: pointer; display: grid; place-items: center;
+      font-size: 1rem; transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .theme-btn:hover { transform: scale(1.06); }
+    .lang-toggle { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+    .lang-toggle button { border: none; background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+    .lang-toggle button.active { background: #6b4b3e; color: #fff; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 0; }
+    .layout-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (min-width: 1024px) { .layout-grid { grid-template-columns: minmax(0, 1fr) 360px; } }
+
+    .controls-panel { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .search-input {
+      width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px; min-height: 46px; outline: none;
+      transition: border-color 0.2s ease, background-color 0.28s ease;
+    }
+    .search-input:focus { border-color: var(--espresso); }
+    .chip-row, .cat-tabs-wrap { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar, .cat-tabs-wrap::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .filter-chip.active { background: #6b4b3e; color: #fff; border-color: #6b4b3e; }
+    .cat-tabs-wrap { border-bottom: 1px solid var(--border); gap: 16px; }
+    .cat-tab { border: none; background: transparent; color: var(--muted); font-weight: 600; padding: 10px 2px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+    .cat-tab.active { color: var(--espresso-dark); border-bottom-color: var(--espresso); }
+
+    .diet-mark { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--veg); display: inline-grid; place-items: center; flex-shrink: 0; }
+    .diet-mark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--veg); }
+    .diet-mark.non-veg { border-color: var(--nonveg); }
+    .diet-mark.non-veg::after { background: var(--nonveg); }
+    .diet-mark.jain { border-color: var(--jain); }
+    .diet-mark.jain::after { background: var(--jain); }
+
+    .menu-section { margin-bottom: 26px; }
+    .section-title { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; color: var(--espresso-dark); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .menu-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .menu-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; display: flex; gap: 12px; box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.28s ease;
+    }
+    .menu-card:hover { transform: translateY(-2px); border-color: var(--taupe); }
+    .menu-card.unavailable { opacity: 0.58; }
+    .card-thumb {
+      width: clamp(82px, 22vw, 104px); height: clamp(82px, 22vw, 104px);
+      border-radius: var(--radius-sm); background: #ffffff; border: 1px solid var(--border);
+      overflow: hidden; flex-shrink: 0; align-self: center;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+    .card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .spicy-tag { font-size: 0.66rem; font-weight: 700; color: #b42318; background: #fee4e2; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+    .card-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 2px; }
+    .card-desc { font-size: 0.78rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 8px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-price { font-weight: 700; color: var(--espresso-dark); }
+    .add-btn {
+      background: var(--peach); color: var(--espresso-dark); border: 1px solid var(--border);
+      font-weight: 700; font-size: 0.8rem; padding: 8px 14px; border-radius: 8px; cursor: pointer; min-height: 36px;
+    }
+    .add-btn:disabled { background: var(--surface-soft); color: var(--muted); border-color: transparent; cursor: not-allowed; }
+    .qty-stepper { display: inline-flex; align-items: center; background: #6b4b3e; color: #fff; border-radius: 8px; min-height: 36px; }
+    .qty-stepper button { border: none; background: transparent; color: #fff; width: 30px; height: 36px; font-weight: 700; cursor: pointer; }
+    .qty-stepper span { min-width: 22px; text-align: center; font-weight: 700; font-size: 0.86rem; }
+
+    .side-cart { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; position: sticky; top: 82px; box-shadow: var(--shadow-sm); }
+    @media (min-width: 1024px) { .side-cart { display: block; } }
+    .cart-heading { font-family: "Playfair Display", Georgia, serif; font-size: 1.2rem; color: var(--espresso-dark); margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .cart-list { max-height: 260px; overflow-y: auto; margin-bottom: 12px; padding-right: 4px; }
+    .cart-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .text-input, .notes-area { width: 100%; background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; outline: none; }
+    .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pay-btn { border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); padding: 9px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+    .pay-btn.active { background: var(--peach); border-color: var(--espresso); color: var(--espresso-dark); }
+    .upi-box { margin-top: 8px; padding: 8px 10px; background: var(--upi-bg); border: 1px dashed var(--taupe); border-radius: 8px; font-size: 0.78rem; color: var(--espresso-dark); }
+    .total-row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); font-weight: 700; color: var(--espresso-dark); }
+    .wa-btn {
+      width: 100%; background: var(--whatsapp); color: #fff; border: none; border-radius: 10px;
+      padding: 13px; font-weight: 700; cursor: pointer; min-height: 48px;
+    }
+    .wa-btn:disabled { background: #6b6360; cursor: not-allowed; }
+
+    .mobile-cart-bar {
+      position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 45; background: #4f352b; color: #fff; border-radius: 14px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); cursor: pointer;
+    }
+    @media (min-width: 1024px) { .mobile-cart-bar { display: none; } }
+    .mobile-cart-bar.hidden { display: none; }
+    .mcb-cta { background: #ffd6af; color: #4f352b; font-weight: 700; padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+    .backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 480px; max-height: 88svh; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0; padding: 20px; border: 1px solid var(--border); }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink); cursor: pointer; font-size: 1.1rem; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+      background: #4f352b; color: #ffd6af; padding: 9px 16px;
+      border-radius: 999px; font-size: 0.82rem; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .loading-box { text-align: center; padding: 40px 16px; color: var(--muted); background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <!-- Branded Loading Overlay -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-inner">
+      <div class="loader-mark">BC</div>
+      <div class="loader-title">Brew &amp; Crumb Café</div>
+      <div class="loader-track"><div class="loader-bar"></div></div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">BC</div>
+        <div>
+          <div class="brand-name" id="cafeNameEl">Brew &amp; Crumb Café</div>
+          <div class="brand-tagline" id="cafeTaglineEl">Fresh bakes, craft coffee &amp; comfort plates</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="table-badge" id="tableBadgeBtn">Set Table</button>
+        <button class="theme-btn" id="themeToggleBtn" title="Toggle light / dark mode" aria-label="Toggle theme">🌙</button>
+        <div class="lang-toggle">
+          <button type="button" id="langEn" class="active">EN</button>
+          <button type="button" id="langHi">हिंदी</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout-grid">
+      <section>
+        <div class="controls-panel">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search dishes, coffee, desserts..." />
+          <div class="chip-row" id="dietFilters">
+            <button class="filter-chip active" data-diet="all">All</button>
+            <button class="filter-chip" data-diet="veg"><span class="diet-mark"></span>Veg</button>
+            <button class="filter-chip" data-diet="non-veg"><span class="diet-mark non-veg"></span>Non-Veg</button>
+            <button class="filter-chip" data-diet="jain"><span class="diet-mark jain"></span>Jain</button>
+          </div>
+          <div class="cat-tabs-wrap" id="categoryTabs"></div>
+        </div>
+        <div id="menuContainer"><div class="loading-box">Loading live menu from Google Sheets...</div></div>
+      </section>
+      <aside class="side-cart" id="desktopCart"></aside>
+    </div>
+  </main>
+
+  <div class="mobile-cart-bar hidden" id="mobileCartBar">
+    <div>
+      <div style="font-size:0.78rem; color:#ffd6af;" id="mcbCount">0 items</div>
+      <div style="font-weight:700;" id="mcbTotal">₹0</div>
+    </div>
+    <div class="mcb-cta" id="mcbCta">View Order →</div>
+  </div>
+
+  <div class="backdrop" id="cartDrawerBackdrop">
+    <div class="sheet" id="cartDrawerSheet">
+      <div class="sheet-head">
+        <h2 style="font-family:'Playfair Display',serif; color:var(--espresso-dark);" id="drawerTitle">Your Order</h2>
+        <button class="close-btn" id="closeCartDrawer">×</button>
+      </div>
+      <div id="drawerCartBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CAFE_CONFIG = {
+      cafeName: "Brew & Crumb Café",
+      tagline: "Fresh bakes, craft coffee & comfort plates",
+      whatsappNumber: "919876543210",
+      upiId: "brewandcrumb@upi",
+      currency: "₹",
+      scriptUrl: "https://script.google.com/macros/s/AKfycbwLqkRcc1YSt3CyOF02QLaOful4_DBPoi1zMbH8Srgs6WeDkr8k-wxTlKtOf1pV4aGA/exec"
+    };
+
+    const THEME_KEY = "qr_cafe_theme_v1";
+    const $ = (id) => document.getElementById(id);
+
+    /* ---------- Auto Dark Mode Detection + Manual Toggle ---------- */
+    function applyTheme(theme, save = false) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = $("themeToggleBtn");
+      if (btn) btn.textContent = theme === "dark" ? "☀️" : "🌙";
+      if (save) localStorage.setItem(THEME_KEY, theme);
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    const systemPrefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (systemPrefersDark ? "dark" : "light"));
+
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+        if (!localStorage.getItem(THEME_KEY)) {
+          applyTheme(e.matches ? "dark" : "light");
+        }
+      });
+    }
+
+    $("themeToggleBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next, true);
+      if (window.gsap) {
+        gsap.fromTo("#themeToggleBtn", { rotate: -35, scale: 0.85 }, { rotate: 0, scale: 1, duration: 0.35, ease: "back.out(2)" });
+      }
+    });
+
+    /* ---------- GSAP Helpers ---------- */
+    function hideLoader() {
+      const loader = $("pageLoader");
+      if (!loader) return;
+      if (window.gsap) {
+        gsap.to(loader, {
+          opacity: 0,
+          duration: 0.45,
+          ease: "power2.out",
+          onComplete: () => {
+            loader.style.display = "none";
+            gsap.from(".site-header, .controls-panel", { y: -14, opacity: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", clearProps: "transform" });
+          }
+        });
+      } else {
+        loader.style.display = "none";
+      }
+    }
+
+    function animateMenuCards() {
+      if (!window.gsap) return;
+      const cards = document.querySelectorAll(".menu-card");
+      if (!cards.length) return;
+      gsap.fromTo(cards, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.035, ease: "power2.out", clearProps: "transform" });
+    }
+
+    /* ---------- Menu & Cart State ---------- */
+    const UI_TEXT = {
+      en: {
+        search: "Search dishes, coffee, desserts...", add: "Add", soldOut: "Sold Out",
+        order: "Your Order", empty: "Your tray is empty.", tableLabel: "Table / Counter Number",
+        notesLabel: "Kitchen Notes (optional)", payLabel: "Payment Preference",
+        payCounter: "Pay at Counter", payUpi: "UPI Payment", total: "Grand Total",
+        orderNow: "Order Now", viewOrder: "View Order →", setTable: "Set Table",
+        cats: { all: "All Items", starters: "Starters", mains: "Mains", beverages: "Coffee & Beverages", desserts: "Desserts" }
+      },
+      hi: {
+        search: "डिश, कॉफ़ी या मिठाई खोजें...", add: "जोड़ें", soldOut: "उपलब्ध नहीं",
+        order: "आपका ऑर्डर", empty: "आपकी ट्रे खाली है।", tableLabel: "टेबल / काउंटर नंबर",
+        notesLabel: "किचन नोट्स (वैकल्पिक)", payLabel: "भुगतान का तरीका",
+        payCounter: "काउंटर पर भुगतान", payUpi: "UPI भुगतान", total: "कुल राशि",
+        orderNow: "अभी ऑर्डर करें", viewOrder: "ऑर्डर देखें →", setTable: "टेबल चुनें",
+        cats: { all: "सभी आइटम", starters: "स्टार्टर्स", mains: "मेन कोर्स", beverages: "कॉफ़ी और ड्रिंक्स", desserts: "डेज़र्ट्स" }
+      }
+    };
+
+    let MENU_ITEMS = [];
+    const state = {
+      lang: "en", diet: "all", category: "all", search: "",
+      table: new URLSearchParams(window.location.search).get("table") || "",
+      cart: [], notes: "", payment: "counter", sending: false
+    };
+    const t = () => UI_TEXT[state.lang];
+
+    function showToast(msg) {
+      const el = $("toast"); el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    async function loadLiveMenu() {
+      if (!CAFE_CONFIG.scriptUrl || CAFE_CONFIG.scriptUrl.includes("PASTE_YOUR")) {
+        $("menuContainer").innerHTML = `<div class="loading-box">Paste your Google Apps Script Web App URL into <code>CAFE_CONFIG.scriptUrl</code> in <code>index.html</code> to load the live menu.</div>`;
+        renderHeader(); renderTabs(); renderCarts();
+        setTimeout(hideLoader, 350);
+        return;
+      }
+      try {
+        const res = await fetch(`${CAFE_CONFIG.scriptUrl}?action=menu&ts=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.items)) {
+          MENU_ITEMS = data.items;
+          renderAll(true);
+        } else {
+          $("menuContainer").innerHTML = `<div class="loading-box">Could not load menu from Google Sheets.</div>`;
+        }
+      } catch {
+        $("menuContainer").innerHTML = `<div class="loading-box">Network error while loading menu.</div>`;
+      } finally {
+        setTimeout(hideLoader, 250);
+      }
+    }
+
+    function getItem(id) { return MENU_ITEMS.find((i) => i.id === id); }
+    function getQty(id) { return (state.cart.find((c) => c.id === id) || {}).qty || 0; }
+    function updateQty(id, delta) {
+      const idx = state.cart.findIndex((c) => c.id === id);
+      if (idx === -1 && delta > 0) state.cart.push({ id, qty: delta });
+      else if (idx !== -1) {
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      }
+      renderAll(false);
+    }
+    function getTotals() {
+      let qty = 0, price = 0;
+      state.cart.forEach((c) => {
+        const item = getItem(c.id);
+        if (item) { qty += c.qty; price += item.price * c.qty; }
+      });
+      return { qty, price };
+    }
+
+    function renderHeader() {
+      $("cafeNameEl").textContent = CAFE_CONFIG.cafeName;
+      $("cafeTaglineEl").textContent = CAFE_CONFIG.tagline;
+      $("tableBadgeBtn").textContent = state.table ? `Table ${state.table}` : t().setTable;
+      $("langEn").classList.toggle("active", state.lang === "en");
+      $("langHi").classList.toggle("active", state.lang === "hi");
+      $("searchInput").placeholder = t().search;
+    }
+
+    function renderTabs() {
+      const cats = ["all", "starters", "mains", "beverages", "desserts"];
+      $("categoryTabs").innerHTML = cats.map(c =>
+        `<button class="cat-tab ${state.category === c ? "active" : ""}" data-cat="${c}">${t().cats[c]}</button>`
+      ).join("");
+      $("categoryTabs").querySelectorAll(".cat-tab").forEach(b =>
+        b.addEventListener("click", () => { state.category = b.dataset.cat; renderTabs(); renderMenu(true); })
+      );
+    }
+
+    function renderMenu(animate = false) {
+      const q = state.search.trim().toLowerCase();
+      const filtered = MENU_ITEMS.filter(item => {
+        if (state.diet !== "all" && item.diet !== state.diet) return false;
+        if (state.category !== "all" && item.category !== state.category) return false;
+        if (q && !`${item.name.en} ${item.name.hi} ${item.description.en}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        $("menuContainer").innerHTML = `<div class="loading-box">No items found.</div>`;
+        return;
+      }
+      const order = ["starters", "mains", "beverages", "desserts"];
+      $("menuContainer").innerHTML = order.map(cat => {
+        const list = filtered.filter(i => i.category === cat);
+        if (!list.length) return "";
+        return `
+          <section class="menu-section">
+            <h2 class="section-title"><span>${t().cats[cat]}</span><span style="font-family:'DM Sans';font-size:0.8rem;color:var(--muted);">${list.length}</span></h2>
+            <div class="menu-grid">
+              ${list.map(item => {
+                const qty = getQty(item.id);
+                const btn = !item.available
+                  ? `<button class="add-btn" disabled>${t().soldOut}</button>`
+                  : qty > 0
+                  ? `<div class="qty-stepper"><button data-dec="${item.id}">−</button><span>${qty}</span><button data-inc="${item.id}">+</button></div>`
+                  : `<button class="add-btn" data-inc="${item.id}">+ ${t().add}</button>`;
+                return `
+                  <article class="menu-card ${item.available ? "" : "unavailable"}">
+                    <div class="card-thumb"><img src="${item.image}" alt="${item.name[state.lang]}" loading="lazy" /></div>
+                    <div class="card-body">
+                      <div>
+                        <div class="card-meta">
+                          <span class="diet-mark ${item.diet === "veg" ? "" : item.diet}"></span>
+                          ${item.spicy ? `<span class="spicy-tag">Spicy</span>` : ""}
+                        </div>
+                        <h3 class="card-title">${item.name[state.lang]}</h3>
+                        <p class="card-desc">${item.description[state.lang]}</p>
+                      </div>
+                      <div class="card-footer">
+                        <span class="card-price">${CAFE_CONFIG.currency}${item.price}</span>
+                        ${btn}
+                      </div>
+                    </div>
+                  </article>`;
+              }).join("")}
+            </div>
+          </section>`;
+      }).join("");
+      $("menuContainer").querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => updateQty(b.dataset.inc, 1)));
+      $("menuContainer").querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => updateQty(b.dataset.dec, -1)));
+      if (animate) animateMenuCards();
+    }
+
+    function buildCartHtml(prefix) {
+      const { qty, price } = getTotals();
+      const rows = state.cart.map(c => {
+        const item = getItem(c.id);
+        if (!item) return "";
+        return `<div class="cart-item"><div><strong>${c.qty}x ${item.name[state.lang]}</strong></div><div>${CAFE_CONFIG.currency}${item.price * c.qty}</div></div>`;
+      }).join("");
+      return `
+        ${prefix === "desk" ? `<div class="cart-heading"><span>${t().order}</span><span>${qty}</span></div>` : ""}
+        <div class="cart-list">${rows || `<p style="color:var(--muted);font-size:0.86rem;">${t().empty}</p>`}</div>
+        <div class="field-group">
+          <label class="field-label">${t().tableLabel}</label>
+          <input class="text-input" id="${prefix}Table" value="${state.table}" placeholder="e.g., 4" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">${t().notesLabel}</label>
+          <textarea class="notes-area" id="${prefix}Notes" rows="2">${state.notes}</textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">${t().payLabel}</span>
+          <div class="pay-options">
+            <button type="button" class="pay-btn ${state.payment === "counter" ? "active" : ""}" data-pay="counter">${t().payCounter}</button>
+            <button type="button" class="pay-btn ${state.payment === "upi" ? "active" : ""}" data-pay="upi">${t().payUpi}</button>
+          </div>
+          ${state.payment === "upi" ? `<div class="upi-box">UPI ID: <strong>${CAFE_CONFIG.upiId}</strong></div>` : ""}
+        </div>
+        <div class="total-row"><span>${t().total}</span><span>${CAFE_CONFIG.currency}${price}</span></div>
+        <button class="wa-btn" id="${prefix}OrderBtn" ${state.cart.length === 0 || state.sending ? "disabled" : ""}>${state.sending ? "Sending..." : t().orderNow}</button>
+      `;
+    }
+
+    function bindCart(container, prefix) {
+      container.querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => { state.payment = b.dataset.pay; renderCarts(); }));
+      const ti = container.querySelector(`#${prefix}Table`);
+      if (ti) ti.addEventListener("input", e => { state.table = e.target.value.trim(); renderHeader(); });
+      const ni = container.querySelector(`#${prefix}Notes`);
+      if (ni) ni.addEventListener("input", e => { state.notes = e.target.value; });
+      const ob = container.querySelector(`#${prefix}OrderBtn`);
+      if (ob) ob.addEventListener("click", placeOrder);
+    }
+
+    function renderCarts() {
+      $("desktopCart").innerHTML = buildCartHtml("desk");
+      bindCart($("desktopCart"), "desk");
+      $("drawerCartBody").innerHTML = buildCartHtml("mob");
+      bindCart($("drawerCartBody"), "mob");
+      $("drawerTitle").textContent = t().order;
+      const { qty, price } = getTotals();
+      $("mobileCartBar").classList.toggle("hidden", qty === 0);
+      $("mcbCount").textContent = `${qty} item${qty === 1 ? "" : "s"}`;
+      $("mcbTotal").textContent = `${CAFE_CONFIG.currency}${price}`;
+      $("mcbCta").textContent = t().viewOrder;
+    }
+
+    async function placeOrder() {
+      if (!state.cart.length || state.sending) return;
+      state.sending = true;
+      renderCarts();
+      const { price } = getTotals();
+      const itemLines = state.cart.map(c => {
+        const item = getItem(c.id);
+        return `• ${c.qty}x ${item.name.en} — ${CAFE_CONFIG.currency}${item.price * c.qty}`;
+      }).join("\n");
+      const paymentMode = state.payment === "upi" ? `UPI (${CAFE_CONFIG.upiId})` : "Pay at Counter";
+
+      try {
+        await fetch(CAFE_CONFIG.scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "addOrder",
+            table: state.table ? `Table ${state.table}` : "Counter / Walk-in",
+            items: itemLines, notes: state.notes.trim(), total: price,
+            paymentMode: state.payment === "upi" ? "UPI" : "Pay at Counter"
+          })
+        });
+      } catch (e) { console.warn("Sheet sync warning:", e); }
+
+      const msg = [
+        `*New Order — ${CAFE_CONFIG.cafeName}*`,
+        `Table: ${state.table || "Not specified"}`, "", itemLines, "",
+        state.notes.trim() ? `Notes: ${state.notes.trim()}` : "",
+        `Payment: ${paymentMode}`, `*Grand Total: ${CAFE_CONFIG.currency}${price}*`
+      ].filter(Boolean).join("\n");
+
+      window.open(`https://wa.me/${CAFE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      state.cart = []; state.notes = ""; state.sending = false;
+      closeDrawer();
+      showToast("Order sent to café dashboard!");
+      renderAll(false);
+    }
+
+    function openDrawer() {
+      $("cartDrawerBackdrop").classList.add("open");
+      if (window.gsap) gsap.fromTo("#cartDrawerSheet", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" });
+    }
+    function closeDrawer() {
+      if (window.gsap) {
+        gsap.to("#cartDrawerSheet", { y: 80, opacity: 0, duration: 0.2, ease: "power2.in", onComplete: () => $("cartDrawerBackdrop").classList.remove("open") });
+      } else {
+        $("cartDrawerBackdrop").classList.remove("open");
+      }
+    }
+
+    function renderAll(animate = false) { renderHeader(); renderTabs(); renderMenu(animate); renderCarts(); }
+
+    $("langEn").addEventListener("click", () => { state.lang = "en"; renderAll(true); });
+    $("langHi").addEventListener("click", () => { state.lang = "hi"; renderAll(true); });
+    $("searchInput").addEventListener("input", e => { state.search = e.target.value; renderMenu(false); });
+    document.querySelectorAll("#dietFilters .filter-chip").forEach(c => c.addEventListener("click", () => {
+      document.querySelectorAll("#dietFilters .filter-chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active"); state.diet = c.dataset.diet; renderMenu(true);
+    }));
+    $("mobileCartBar").addEventListener("click", openDrawer);
+    $("closeCartDrawer").addEventListener("click", closeDrawer);
+    $("tableBadgeBtn").addEventListener("click", () => {
+      const n = prompt("Enter Table / Counter number:", state.table || "1");
+      if (n !== null) { state.table = n.trim(); renderHeader(); renderCarts(); }
+    });
+
+    loadLiveMenu();
+  </script>
+</body>
+</html>
